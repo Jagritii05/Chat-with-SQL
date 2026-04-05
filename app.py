@@ -18,15 +18,17 @@ st.markdown("<h1 style='text-align: center; color: #2E86C1;'>Chat with your SQL 
 st.markdown("<p style='text-align: center; color: #666; font-size: 1.1em;'>Ask questions about your database in plain English</p>", unsafe_allow_html=True)
 st.divider()
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-if not GROQ_API_KEY:
-    st.error("GROQ_API_KEY is not set in the .env file. Please check your configuration.")
-    st.stop()
-
 LOCALDB = "USE_LOCALDB"
 MYSQL = "USE_MYSQL"
 
 with st.sidebar:
+    st.header("Groq API Key")
+    groq_key_input = st.text_input("Enter your Groq API key", type="password", placeholder="gsk_...")
+    GROQ_API_KEY = groq_key_input or os.getenv("GROQ_API_KEY", "")
+    if not GROQ_API_KEY:
+        st.warning("Please enter your Groq API key to get started.")
+
+    st.divider()
     st.header("Configuration")
     radio_opt = ["Use SQLite 3 Database - Student.db", "Connect to your SQL Database"]
     selected_opt = st.radio("Select Database Type:", options=radio_opt)
@@ -45,6 +47,9 @@ with st.sidebar:
         mysql_db = st.text_input("MySQL Database", placeholder="my_database")
     else:
         db_uri = LOCALDB
+
+if not GROQ_API_KEY:
+    st.stop()
 
 
 llm = ChatGroq(groq_api_key=GROQ_API_KEY, model_name="llama-3.3-70b-versatile", streaming=False)
